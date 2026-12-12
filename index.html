@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>海龟汤 · 预览</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#dfeaf2;color:#2b3a42;min-height:100vh;overflow-x:hidden}
+.page{display:none;min-height:100vh;flex-direction:column;padding:20px}
+.page.active{display:flex}
+
+/* ===== 首页 ===== */
+.home-bg{text-align:center;padding:40px 0 20px}
+.logo{font-size:64px}.title{font-size:36px;font-weight:700;margin-top:6px}.sub{font-size:14px;color:#8a9aa3;margin-top:6px}
+.progress-card{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.progress-text{font-size:14px;font-weight:600}.progress-percent{font-size:16px;font-weight:700;color:#3aa675}
+.progress-bar{height:12px;background:#eaf3f8;border-radius:6px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#3aa675,#5bc49a);border-radius:6px;transition:width .4s}
+.progress-tags{display:flex;gap:8px;margin-top:10px}
+.ptag{padding:3px 10px;border-radius:8px;font-size:12px;color:#fff}
+.ptag.q{background:#3aa675}.ptag.r{background:#e08a4a}.ptag.b{background:#444}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:22px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:10px}
+.btn-primary{background:#2b3a42;color:#fff}.btn-secondary{background:#eaf3f8;color:#2b3a42;border:1px solid #cbd8e0}
+.recent-card{background:#fff;border-radius:14px;padding:16px;margin-top:10px}
+.recent-title{font-size:13px;font-weight:600;margin-bottom:10px;color:#8a9aa3}
+.recent-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.recent-item:last-child{border:none}.recent-star{color:#e0a83a;font-size:12px}
+
+/* ===== 关卡选择 ===== */
+.header{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:15px;font-weight:600}
+.back{color:#8a9aa3;font-size:20px;cursor:pointer;padding:0 6px}
+.header-title{flex:1;text-align:center}
+.group-title{font-size:14px;font-weight:600;margin:14px 0 8px;color:#2b3a42}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid-item{background:#eaf3f8;border-radius:10px;padding:10px 4px;font-size:11px;text-align:center;border:2px solid #cbd8e0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.grid-item.locked{opacity:.3;pointer-events:none}
+.grid-item.cleared{background:#dff3e8;border-color:#3aa675}
+.grid-item.next{border-color:#e08a4a;border-width:2px;background:#fef0e6}
+.gi-num{font-size:10px;color:#8a9aa3}.gi-name{font-weight:500}.gi-star{color:#e0a83a;font-size:10px}.gi-next{font-size:9px;color:#e08a4a}
+
+/* ===== 游戏页 ===== */
+.soup-card{background:#eaf3f8;border-radius:14px;padding:16px;margin-bottom:14px}
+.soup-label{font-size:12px;color:#8a9aa3;margin-bottom:6px}.soup-text{font-size:15px;line-height:1.7}
+.review-tip{font-size:12px;color:#e08a4a;margin-top:8px}
+.chat-area{flex:1;overflow-y:auto;padding-bottom:10px}
+.row{display:flex;margin-bottom:10px}
+.row.me{justify-content:flex-start}.row.sys{justify-content:flex-end}
+.bubble{max-width:78%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;word-break:break-all}
+.me .bubble{background:#f0f0f0;border-bottom-left-radius:4px}
+.sys .bubble{background:#cfe0ea;border-bottom-right-radius:4px}
+.sys .bubble.yes{background:#dff3e8;color:#3aa675}
+.sys .bubble.no{background:#fbe6e6;color:#d96b6b}
+.sys .bubble.irre{background:#ecefff;color:#8a9aa3}
+.hint-box{background:#fff;margin:10px 0;padding:10px;border-radius:10px;font-size:12px;color:#8a9aa3}
+.hint-title{color:#2b3a42;font-weight:600}
+.hint-item{display:block;margin-top:3px}
+.quick-scroll{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:4px}
+.quick-btn{flex-shrink:0;background:#eaf3f8;border:1px solid #cbd8e0;border-radius:12px;padding:5px 10px;font-size:11px;cursor:pointer}
+.input-line{display:flex;gap:8px;margin-bottom:8px}
+.input{flex:1;border:1px solid #cbd8e0;border-radius:16px;padding:8px 14px;font-size:14px;outline:none}
+.send-btn{background:#2b3a42;color:#fff;border:none;border-radius:16px;padding:0 16px;font-size:14px;cursor:pointer}
+.tools{display:flex;gap:12px;font-size:11px;color:#8a9aa3;flex-wrap:wrap}
+.tool{cursor:pointer}.tool.dis{opacity:.35}
+.review-btns{display:flex;gap:10px}.review-btn{flex:1;background:#2b3a42;color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;cursor:pointer}
+.review-btn.ghost{background:#eaf3f8;color:#2b3a42}
+
+/* ===== 弹窗 ===== */
+.mask{position:fixed;inset:0;background:rgba(20,30,36,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:360px}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:10px}
+.modal-content{font-size:14px;line-height:1.7;margin-bottom:14px;white-space:pre-line}
+.modal-input{width:100%;border:1px solid #cbd8e0;border-radius:10px;padding:10px;font-size:14px;margin-bottom:14px;outline:none}
+.modal-btns{display:flex;gap:10px}
+.modal-btn{flex:1;background:#2b3a42;color:#fff;border:none;border-radius:10px;font-size:13px;padding:10px;cursor:pointer}
+.modal-btn.ghost{background:#eaf3f8;color:#2b3a42}
+</style>
+</head>
+<body>
+
+<!-- 首页 -->
+<div class="page active" id="homePage">
+  <div class="home-bg"><div class="logo">🐢</div><div class="title">海龟汤</div><div class="sub">文字互动 · 情境推理 · 休闲悬疑</div></div>
+  <div class="progress-card">
+    <div class="progress-top"><span class="progress-text" id="progText">已完成 0/20 关</span><span class="progress-percent" id="progPct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    <div class="progress-tags"><span class="ptag q">清汤 <span id="g1cnt">0</span>/8</span><span class="ptag r">红汤 <span id="g2cnt">0</span>/7</span><span class="ptag b">黑汤 <span id="g3cnt">0</span>/5</span></div>
+  </div>
+  <button class="btn btn-primary" onclick="continueGame()" id="contBtn">继续闯关</button>
+  <button class="btn btn-secondary" onclick="showLevels()">选择关卡</button>
+  <div class="recent-card" id="recentCard" style="display:none"><div class="recent-title">最近通关</div><div id="recentList"></div></div>
+</div>
+
+<!-- 关卡选择 -->
+<div class="page" id="levelsPage">
+  <div class="header"><span class="back" onclick="showHome()">←</span><span class="header-title">选择关卡</span></div>
+  <div class="group-title">🟢 清汤·入门（8关）</div><div class="grid" id="gridG1"></div>
+  <div class="group-title">🔴 红汤·进阶（7关）</div><div class="grid" id="gridG2"></div>
+  <div class="group-title">⚫ 黑汤·高能（5关）⚠️</div><div class="grid" id="gridG3"></div>
+</div>
+
+<!-- 游戏页 -->
+<div class="page" id="gamePage">
+  <div class="header"><span class="back" onclick="exitGame()">←</span><span class="header-title" id="gameTitle"></span></div>
+  <div class="soup-card"><div class="soup-label">🐢 情境谜题</div><div class="soup-text" id="soupText"></div><div class="review-tip" id="reviewTip" style="display:none"></div></div>
+  <div class="chat-area" id="chatArea"></div>
+  <div class="hint-box" id="hintBox" style="display:none"><span class="hint-title">已解锁线索：</span><span id="hintList"></span></div>
+  <div id="gameFooter"></div>
+</div>
+
+<!-- 弹窗 -->
+<div class="mask" id="mask" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()"><div class="modal-title" id="mTitle"></div><div class="modal-content" id="mContent"></div><input class="modal-input" id="mInput" style="display:none" placeholder=""><div class="modal-btns" id="mBtns"></div></div></div>
+
+<script>
+const LEVELS=[
+  {id:1,g:1,name:'新鞋',soup:'男人买了一双新鞋，回家之后立刻把鞋子扔掉了，为什么？',clues:['鞋子无法穿在脚上','不是质量问题','和尺寸无关','鞋子是特殊用途'],ans:['陪葬','棺材','扔掉'],base:12},
+  {id:2,g:1,name:'雨中奔跑',soup:'小明在雨中奔跑，却没有淋湿头发，为什么？',clues:['头部有遮挡','不是躲建筑','遮挡随身','和头发本身有关'],ans:['光头','没有头发'],base:10},
+  {id:3,g:1,name:'餐厅道歉',soup:'客人喝完汤后要求见厨师，厨师出来后客人却道歉，为什么？',clues:['汤没问题','客人误会','和味道无关','虫子是客人掉进去的'],ans:['误会','虫子','自己掉','道歉'],base:12},
+  {id:4,g:1,name:'密闭房间',soup:'一个人在房间里，门关着，窗户锁着，他却能轻易出去，为什么？',clues:['不是破门','房间特殊','出口在眼前','是交通工具'],ans:['汽车','车厢','开门'],base:10},
+  {id:5,g:1,name:'丢弃的花',soup:'女孩收到一束花，看了一眼就扔进垃圾桶，为什么？',clues:['花没枯','不是不喜欢','传递坏信息','来自特殊场合'],ans:['太平间','悼念','忌讳'],base:10},
+  {id:6,g:1,name:'不看路司机',soup:'司机开车从不看路，却不会出车祸，为什么？',clues:['不在公路','职业特殊','场地封闭','无真实风险'],ans:['碰碰车','游乐场'],base:10},
+  {id:7,g:1,name:'打碎杯子',soup:'男人每天都会打碎一个杯子，却从不生气，为什么？',clues:['主动打碎','可重复拥有','工作习惯','质检'],ans:['陶瓷','质检','样品','工人'],base:10},
+  {id:8,g:1,name:'沙漠的水',soup:'一个人在沙漠里，身边有水却不敢喝，为什么？',clues:['不能喝','不是毒','形态特殊','是倒影'],ans:['倒影','影子','没有真水'],base:10},
+  {id:9,g:2,name:'熄灭的灯',soup:'女人每晚都会给丈夫留一盏灯，某天关掉灯后，她再也没有开过灯，为什么？',clues:['灯非照明','丈夫不在房','关灯因知真相','丈夫已离世'],ans:['丈夫死','尸体','自我欺骗','崩溃'],base:14},
+  {id:10,g:2,name:'破碎的镜子',soup:'男孩每次照镜子都会微笑，有一天他摔碎镜子，再也不照镜子，为什么？',clues:['镜里不是自己','微笑是伪装','镜后有人','被囚禁'],ans:['监视','囚禁','伪装','砸镜'],base:14},
+  {id:11,g:2,name:'海边贝壳',soup:'老人每天去海边捡贝壳，捡到之后又扔回海里，为什么？',clues:['有特殊意义','非玩耍','和逝者有关','孙女喜好'],ans:['孙女','葬身','怀念','放回'],base:12},
+  {id:12,g:2,name:'删联系方式',soup:'病人在医院康复出院，回家后立刻把医生联系方式全部删除，为什么？',clues:['医生没害他','出院非好事','不想见医生','身患绝症'],ans:['绝症','延缓','时日无多','删除'],base:12},
+  {id:13,g:2,name:'匿名信',soup:'女孩收到一封匿名信，看完之后立刻搬家，为什么？',clues:['无威胁','是真相','和住处有关','房子有凶案'],ans:['凶杀','凶手未落网','搬家','匿名信'],base:12},
+  {id:14,g:2,name:'削皮苹果',soup:'男人吃苹果从来不削皮，这天却仔细削掉全部果皮，为什么？',clues:['果皮藏东西','非卫生','人为留下','被注毒'],ans:['毒药','果皮','察觉','削掉'],base:12},
+  {id:15,g:2,name:'落泪观众',soup:'剧院里演出时，观众全部鼓掌，只有一个人落泪离开，为什么？',clues:['对他有特殊意义','非演出差','过往痛苦','真实经历改编'],ans:['经历改编','勾起回忆','落泪','离场'],base:12},
+  {id:16,g:3,name:'消失的女儿',soup:'父亲每天给女儿做早餐，女儿吃完早餐总会消失一整天，邻居从未见过这个女孩，为什么？',clues:['女儿不在人世','父亲失常','早餐是祭奠','女儿意外死'],ans:['女儿死','幻觉','祭奠','精神崩溃'],base:16,warn:true},
+  {id:17,g:3,name:'衣柜衣服',soup:'妻子每天整理丈夫的衣柜，却从不穿里面的衣服，为什么？',clues:['衣服非妻子','主人消失','妻知真相','前妻衣'],ans:['前妻','杀害','藏衣柜','不敢穿'],base:16,warn:true},
+  {id:18,g:3,name:'送走的狗',soup:'男孩养了一条狗，某天他把狗送走，之后整夜失眠，为什么？',clues:['狗知秘密','非自愿送','怕暴露','目睹误杀'],ans:['误杀','狗目睹','送走','失眠'],base:16,warn:true},
+  {id:19,g:3,name:'深夜擦窗',soup:'女人总在深夜擦拭窗户，从不向外看，为什么？',clues:['窗外有东西','不敢看','和死亡有关','尸藏窗外'],ans:['杀情人','尸体外','擦窗掩盖','不敢看'],base:16,warn:true},
+  {id:20,g:3,name:'葬礼笑容',soup:'男人参加葬礼，看到逝者后露出笑容，为什么？',clues:['逝者是仇人','非开心','是解脱','长期被霸凌'],ans:['霸凌者','解脱','终于','笑容'],base:14,warn:true}
+]
+
+let save=JSON.parse(localStorage.getItem('ts_preview')||'{"cleared":{},"stars":{},"bag":{"hint":3,"revive":1}}')
+let cur=null,left=0,used=0,unlocked=[],chat=[],reviewMode=false
+
+function persist(){localStorage.setItem('ts_preview',JSON.stringify(save))}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+// 首页
+function refreshHome(){
+  const c=Object.keys(save.cleared).length
+  document.getElementById('progText').textContent=`已完成 ${c}/20 关`
+  document.getElementById('progPct').textContent=Math.round(c/20 * 100)+'%'
+  document.getElementById('progFill').style.width=Math.round(c/20 * 100)+'%'
+  document.getElementById('g1cnt').textContent=LEVELS.filter(l=>l.g===1&&save.cleared[l.id]).length
+  document.getElementById('g2cnt').textContent=LEVELS.filter(l=>l.g===2&&save.cleared[l.id]).length
+  document.getElementById('g3cnt').textContent=LEVELS.filter(l=>l.g===3&&save.cleared[l.id]).length
+  const next=LEVELS.find(l=>!save.cleared[l.id])
+  document.getElementById('contBtn').textContent=next?`继续闯关 · 第${next.id}关`:'全部通关！再来一遍'
+  const rc=Object.keys(save.cleared).sort((a,b)=>b-a).slice(0,3)
+  if(rc.length){document.getElementById('recentCard').style.display='block';document.getElementById('recentList').innerHTML=rc.map(id=>`<div class="recent-item"><span>${LEVELS.find(l=>l.id==id).name}</span><span class="recent-star">${'★'.repeat(save.stars[id]||1)}</span></div>`).join('')}
+}
+function showHome(){refreshHome();go('homePage')}
+function showLevels(){buildGrid();go('levelsPage')}
+function continueGame(){const next=LEVELS.find(l=>!save.cleared[l.id]);startGame(next||LEVELS[0],false)}
+
+// 关卡网格
+function buildGrid(){
+  [1,2,3].forEach(g=>{
+    const group=LEVELS.filter(l=>l.g===g)
+    document.getElementById('gridG'+g).innerHTML=group.map((l,i)=>{
+      let locked=false
+      if(g===2&&i===0) locked=!save.cleared[8]
+      else if(g===2&&i>0) locked=!save.cleared[group[i-1].id]
+      else if(g===3&&i===0) locked=!save.cleared[15]
+      else if(g===3&&i>0) locked=!save.cleared[group[i-1].id]
+      const cls=`grid-item ${locked?'locked':''} ${save.cleared[l.id]?'cleared':''} ${!save.cleared[l.id]&&!locked&&LEVELS.find(x=>x.id===l.id+1)&&!save.cleared[l.id+1]?'next':''}`
+      return`<div class="${cls}" onclick="${locked?'':`startGame(LEVELS.find(x=>x.id===${l.id}),false)`}"><div class="gi-num">${l.id}</div><div class="gi-name">${l.name}</div>${save.cleared[l.id]?`<div class="gi-star">${'★'.repeat(save.stars[l.id]||1)}</div>`:''}</div>`
+    }).join('')
+  })
+}
+
+// 游戏
+function startGame(l,rev){
+  cur=l;left=l.base;used=0;unlocked=[];chat=[];reviewMode=rev
+  document.getElementById('gameTitle').textContent=`第${l.id}关 ${l.name}`
+  document.getElementById('soupText').textContent=l.soup
+  document.getElementById('reviewTip').style.display=rev?'block':'none'
+  document.getElementById('reviewTip').textContent=rev?'📖 复习模式 · 可随时查看汤底':''
+  document.getElementById('chatArea').innerHTML=''
+  document.getElementById('hintBox').style.display='none'
+  document.getElementById('gameFooter').innerHTML=rev?`<div class="review-btns"><button class="review-btn" onclick="showAnswer()">📖 查看完整汤底</button><button class="review-btn ghost" onclick="startGame(cur,false)">🎯 重新测试</button></div>`:`<div class="quick-scroll"><div class="quick-btn" onclick="quick('这件事和死亡有关吗？')">和死亡有关吗</div><div class="quick-btn" onclick="quick('主角认识对方吗？')">认识对方吗</div><div class="quick-btn" onclick="quick('是人为造成的吗？')">人为造成吗</div><div class="quick-btn" onclick="quick('发生在室内吗？')">室内发生吗</div></div><div class="input-line"><input class="input" id="inputQ" placeholder="输入封闭式提问"><button class="send-btn" onclick="sendQ()">问</button></div><div class="tools"><span class="tool" onclick="useHint()">💡提示(${save.bag.hint})</span><span class="tool" onclick="useRevive()">➕续命(${save.bag.revive})</span><span class="tool" onclick="resetLevel()">↺重置</span><span class="tool" onclick="giveUp()">✕放弃</span><span class="tool" onclick="openGuess()">🎯猜汤底</span></div>`
+  go('gamePage')
+}
+function exitGame(){go('homePage');refreshHome()}
+function quick(q){document.getElementById('inputQ').value=q;sendQ()}
+function sendQ(){
+  if(reviewMode)return
+  const q=document.getElementById('inputQ').value.trim();if(!q)return
+  document.getElementById('inputQ').value=''
+  addMsg('me',q)
+  if(!/吗|\?|？|是不是|有没有|会不会|能不能|对吗/.test(q)){addMsg('sys','请换一种问法','irre');left--;used++;checkEnd();return}
+  let score=0
+  cur.clues.forEach(c=>{if(q.includes(c.slice(0,2)))score++})
+  cur.ans.forEach(a=>{if(q.includes(a))score+=2})
+  const ans=score>=3?'是':Math.random()>.5?'不是':'不重要'
+  addMsg('sys',ans,ans==='是'?'yes':ans==='不是'?'no':'irre')
+  left--;used++;checkEnd()
+}
+function addMsg(role,text,cls=''){
+  chat.push({role,text,cls})
+  const div=document.createElement('div');div.className=`row ${role}`;div.innerHTML=`<div class="bubble ${cls}">${text}</div>`
+  document.getElementById('chatArea').appendChild(div)
+  document.getElementById('chatArea').scrollTop=9999
+}
+function useHint(){if(save.bag.hint<=0)return;if(unlocked.length>=cur.clues.length)return;save.bag.hint--;unlocked.push(cur.clues[unlocked.length]);persist();document.getElementById('hintBox').style.display='block';document.getElementById('hintList').innerHTML=unlocked.map((h,i)=>`<span class="hint-item">${i+1}. ${h}</span>`).join('')}
+function useRevive(){if(save.bag.revive<=0)return;save.bag.revive--;left+=5;persist();addMsg('sys','续命+5次！','yes')}
+function resetLevel(){startGame(cur,reviewMode)}
+function giveUp(){exitGame()}
+function openGuess(){showModal('🎯 猜汤底','写出核心情节，命中关键词即通关',true,'submitGuess','提交')}
+function showAnswer(){showModal('📖 完整汤底',cur.clues.join('\n'),false)}
+function checkEnd(){if(left<=0)setTimeout(()=>showModal('次数耗尽',cur.clues.slice(0,2).join('；'),false),300)}
+function win(){
+  const st=used<=cur.base/2?3:used<=cur.base?2:1
+  save.cleared[cur.id]=true;save.stars[cur.id]=Math.max(save.stars[cur.id]||0,st)
+  if(st===3)save.bag.revive++;else save.bag.hint++
+  persist()
+  showModal('🎉 破案！',`星级：${'★'.repeat(st)}${'☆'.repeat(3-st)}\n汤底：${cur.clues.join('；')}`,false)
+}
+function submitGuess(){
+  const v=document.getElementById('mInput').value
+  const hit=cur.ans.filter(k=>v.includes(k)).length
+  if(hit>=Math.ceil(cur.ans.length*.6)){closeModal();win()}else showModal('还差一点','方向没完全踩中，继续提问吧',false)
+}
+
+// 弹窗
+function showModal(t,c,input=false,fn,btnLabel){
+  document.getElementById('mask').classList.add('show')
+  document.getElementById('mTitle').textContent=t
+  document.getElementById('mContent').textContent=c
+  document.getElementById('mInput').style.display=input?'block':'none'
+  document.getElementById('mInput').value=''
+  if(fn)document.getElementById('mBtns').innerHTML=`<button class="modal-btn" onclick="${fn}()">${btnLabel||'确定'}</button><button class="modal-btn ghost" onclick="closeModal()">取消</button>`
+  else document.getElementById('mBtns').innerHTML=`<button class="modal-btn" onclick="closeModal()">知道了</button>`
+}
+function closeModal(){document.getElementById('mask').classList.remove('show')}
+
+// 初始化
+refreshHome()
+</script>
+</body>
+</html>
